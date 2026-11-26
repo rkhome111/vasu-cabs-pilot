@@ -1,0 +1,14 @@
+gradle.projectsEvaluated {
+    def driverBundle = rootProject.file('app/build/outputs/bundle/release/app-release.aab').absolutePath
+    [validateDriverBundle: ['validate', '--bundle=' + driverBundle],
+     dumpDriverManifest: ['dump', 'manifest', '--bundle=' + driverBundle, '--module=base'],
+     dumpDriverBundleConfig: ['dump', 'config', '--bundle=' + driverBundle]].each { name, command ->
+        rootProject.tasks.register(name, JavaExec) {
+            classpath = rootProject.buildscript.configurations.classpath
+            mainClass = 'com.android.tools.build.bundletool.BundleToolMain'
+            args command
+            if (name == 'dumpDriverManifest') standardOutput = new FileOutputStream(rootProject.file('build/driver-release-manifest.xml'))
+            if (name == 'dumpDriverBundleConfig') standardOutput = new FileOutputStream(rootProject.file('build/driver-release-bundle-config.json'))
+        }
+    }
+}

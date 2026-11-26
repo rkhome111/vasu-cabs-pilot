@@ -1,0 +1,78 @@
+plugins { id 'com.android.application' }
+def signingProperties = new Properties()
+def signingFile = rootProject.file('signing.properties')
+if (signingFile.exists()) signingFile.withInputStream { signingProperties.load(it) }
+def releaseProperties = new Properties()
+def releaseFile = rootProject.file('release.properties')
+if (releaseFile.exists()) releaseFile.withInputStream { releaseProperties.load(it) }
+def releaseApiRoot = providers.gradleProperty('driverReleaseApiRoot').orElse(providers.environmentVariable('VASU_DRIVER_API_ROOT')).getOrElse(releaseProperties.getProperty('apiRoot', ''))
+
+android {
+    namespace 'com.vasucabs.driver.app'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'com.vasucabs.driver.app'
+        minSdk 26
+        targetSdk 36
+        versionCode 31
+        versionName '1.0.30'
+        testInstrumentationRunner 'com.vasucabs.driver.app.ReminderDeviceCheck'
+        buildConfigField 'String', 'GOOGLE_MAPS_API_KEY', groovy.json.JsonOutput.toJson(providers.environmentVariable('VASU_DRIVER_GOOGLE_MAPS_API_KEY').getOrElse(releaseProperties.getProperty('googleMapsApiKey', '')))
+        buildConfigField 'boolean', 'DEMO_ENABLED', 'false'
+        buildConfigField 'String', 'API_ROOT', groovy.json.JsonOutput.toJson(releaseApiRoot)
+    }
+    buildFeatures { buildConfig true }
+    bundle {
+        // The in-app language picker switches between English and Hindi independently of Android.
+        language { enableSplit = false }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    signingConfigs {
+        upload {
+            if (signingFile.exists()) {
+                storeFile file(signingProperties.getProperty('storeFile'))
+                storePassword signingProperties.getProperty('storePassword')
+                keyAlias signingProperties.getProperty('keyAlias')
+                keyPassword signingProperties.getProperty('keyPassword')
+            }
+        }
+    }
+    buildTypes {
+        debug {
+            if (project.hasProperty('driverDebugSuffix')) applicationIdSuffix project.property('driverDebugSuffix').toString()
+            if (project.hasProperty('driverDebugSuffix')) buildConfigField 'String', 'GOOGLE_MAPS_API_KEY', '""'
+            def apiRoot = project.findProperty('driverApiRoot') ?: releaseApiRoot
+            buildConfigField 'String', 'API_ROOT', groovy.json.JsonOutput.toJson(apiRoot)
+        }
+        demo {
+            initWith debug
+            applicationIdSuffix '.demo'
+            matchingFallbacks = ['debug']
+            buildConfigField 'boolean', 'DEMO_ENABLED', 'true'
+        }
+        release {
+            debuggable false
+            signingConfig signingConfigs.upload
+            buildConfigField 'String', 'API_ROOT', groovy.json.JsonOutput.toJson(releaseApiRoot)
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+}
+dependencies {
+    implementation 'androidx.activity:activity:1.13.0'
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.json:json:20180813'
+}
+
+tasks.register('checkReleaseConfiguration') {
+    doLast {
+        if (!signingFile.exists() || ['storeFile','storePassword','keyAlias','keyPassword'].any { !signingProperties.getProperty(it) })
+            throw new GradleException('Release requires the local private signing.properties upload-key configuration.')
+        def url = new URI(releaseApiRoot)
+        if (url.scheme != 'https' || !url.host || url.host in ['localhost','127.0.0.1','10.0.2.2'])
+            throw new GradleException('Configure a public HTTPS apiRoot in release.properties for release builds.')
+    }
+}
+tasks.configureEach { if (name == 'preReleaseBuild') dependsOn 'checkReleaseConfiguration' }

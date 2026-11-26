@@ -1,0 +1,18 @@
+{
+  "package": "com.vasucabs.driver.app",
+  "versionName": "1.0.16",
+  "versionCode": 17,
+  "unitTests": 49,
+  "failures": 0,
+  "releaseLint": "PASS",
+  "bundletool": "PASS",
+  "apkSignature": "verified",
+  "aabSignature": "verified",
+  "idleLocationDeviceCheck": "PASS: quiet notification flags, idle upload/minimize/throttle/signout",
+  "profileDeviceCheck": "PASS: location notification channel settings shortcut, language, navigation and logout",
+  "locationReportIntervalMinutes": 10,
+  "foregroundServiceNotificationStillProvided": true,
+  "pickupReminderChannelUnchanged": true,
+  "aabSha256": "e0a44b0fa4e5c9b424dc43ba7d722395cee3ab0edbc296a30f67943ab58bfd2b",
+  "apkSha256": "ad058d67227213499805f456ca20953627723ab9c5e503acc892139f9500ae6b"
+}

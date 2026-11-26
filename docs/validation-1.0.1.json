@@ -1,0 +1,16 @@
+{
+  "version": "1.0.1",
+  "backendTests": 71,
+  "androidTests": 25,
+  "testFailures": 0,
+  "liveLoginEmulator": "passed",
+  "unknownDriverRejected": true,
+  "savedLoginSurvivesRestart": true,
+  "todayFirstDashboard": true,
+  "finalScreen": "live login after explicit sign out",
+  "apiRoot": "http://10.0.2.2:8090",
+  "publicHttpsApiDeploymentRequired": true,
+  "demoInLiveApp": false,
+  "liveBookingWritesPerformed": false,
+  "apkSha256": "5bda778c125f5f5bc39e54d86be83752387e1fb1c820e15deed604777e6487d9"
+}
